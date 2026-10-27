@@ -10,6 +10,8 @@ import LocalBusinessSchema from '@/app/components/LocalBusinessSchema'
 import {sanityFetch} from '@/sanity/lib/live'
 import {landingPageQuery, settingsQuery} from '@/sanity/lib/queries'
 
+// Next.js normalises the canonical of "/" to the bare origin, so every other URL
+// on the site is written the same way: SITE_URL without a trailing slash.
 export const metadata: Metadata = {
   alternates: {canonical: '/'},
 }

@@ -14,6 +14,17 @@ const nextConfig: NextConfig = {
       {source: '/home', destination: '/', permanent: true},
     ]
   },
+  async headers() {
+    // The favicon is served from a metadata route with a version hash, so Google
+    // crawled /favicon.ico?favicon.<hash>.ico and reported it under Page indexing
+    // as "crawled - currently not indexed". Assets are not pages: mark them noindex.
+    const noindex = [{key: 'X-Robots-Tag', value: 'noindex'}]
+
+    return [
+      {source: '/favicon.ico', headers: noindex},
+      {source: '/_next/static/:path*', headers: noindex},
+    ]
+  },
 }
 
 export default nextConfig

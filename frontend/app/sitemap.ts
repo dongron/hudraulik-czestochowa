@@ -12,17 +12,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const allPostsAndPages = await sanityFetch({
     query: sitemapData,
   })
+  const entries = allPostsAndPages?.data ?? []
   const sitemap: MetadataRoute.Sitemap = []
+
+  // lastmod has to come from the document. A `new Date()` here would change on
+  // every request, which teaches Google to ignore the field for the whole file.
+  const homeUpdatedAt = entries.find(
+    (entry) => entry._type === 'page' && entry.slug === 'home',
+  )?._updatedAt
+
   sitemap.push({
     url: SITE_URL,
-    lastModified: new Date(),
+    ...(homeUpdatedAt ? {lastModified: homeUpdatedAt} : {}),
     priority: 1,
     changeFrequency: 'monthly',
   })
 
   // The services hub is the parent of every service page, so it is the second
   // most important URL on the site. Its lastmod follows the newest service.
-  const serviceUpdatedAt = (allPostsAndPages?.data ?? [])
+  const serviceUpdatedAt = entries
     .filter((entry) => entry._type === 'service' && entry._updatedAt)
     .map((entry) => entry._updatedAt as string)
     .sort()

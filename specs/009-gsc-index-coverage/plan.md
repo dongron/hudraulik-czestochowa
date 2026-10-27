@@ -138,9 +138,10 @@ watching the report; the 301 does the work.
 11. `frontend/app/sitemap.ts`: replace `lastModified: new Date()` for the
     homepage with the home page document's `_updatedAt` from Sanity, the same way
     services already work. Keep service `lastModified` as `_updatedAt`.
-12. Normalise the root URL: `SITE_URL` has no trailing slash, the served URL is
-    `https://hydraulik-czestochowa-24.pl/`. Pick one form for sitemap and canonical
-    and use it everywhere (`SITE_URL + '/'` for the root).
+12. Normalise the root URL. Next.js stamps the canonical of `/` as the bare
+    origin (verified in the built HTML), so the sitemap root is written the same
+    way: `SITE_URL` with no trailing slash, every other URL with an explicit
+    path. Documented in `app/lib/site.ts` so nobody "fixes" it back to a slash.
 13. `next.config.ts` headers: add `X-Robots-Tag: noindex` for `/favicon.ico` and
     `/_next/static/*` so asset URLs never enter Page indexing again.
 

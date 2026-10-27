@@ -31,6 +31,26 @@ describe('sitemap', () => {
     expect(urls).not.toContain('https://hydraulik-czestochowa-24.pl/home')
   })
 
+  it('stamps the site root with the Sanity lastmod, not the request time', async () => {
+    const root = (await sitemap()).find(
+      (entry) => entry.url === 'https://hydraulik-czestochowa-24.pl',
+    )
+
+    expect(root?.lastModified).toBe('2026-09-29T10:23:01Z')
+  })
+
+  it('omits the root lastmod entirely when the home document is missing', async () => {
+    sanityFetch.mockResolvedValue({
+      data: [{slug: 'naprawa-kranu', _type: 'service', _updatedAt: '2026-10-02T13:25:48Z'}],
+    })
+
+    const root = (await sitemap()).find(
+      (entry) => entry.url === 'https://hydraulik-czestochowa-24.pl',
+    )
+
+    expect(root).not.toHaveProperty('lastModified')
+  })
+
   it('lists service pages under /uslugi', async () => {
     const urls = (await sitemap()).map((entry) => entry.url)
 
