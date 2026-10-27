@@ -2,8 +2,10 @@
 
 Date: 2026-10-28
 Property: `sc-domain:hydraulik-czestochowa-24.pl`
-Status: P1 (services hub, nav link, breadcrumbs, related links) implemented.
-P0 (HTTPS/www infra) and P2 (sitemap lastmod, asset headers, off-site) pending.
+Status: P1, P2 code items and the code side of P0 are implemented and deployed.
+Two zone-level items still need a Cloudflare token with DNS/Rulesets write access:
+the `www` DNS record and the `X-Robots-Tag` rule for assets. See "Deployment
+notes" at the end.
 
 ## 1. What Search Console actually reports
 
@@ -170,13 +172,47 @@ watching the report; the 301 does the work.
 
 | Step | Effort | Expected effect |
 | --- | --- | --- |
-| P0 HTTPS, HSTS, www | 10 min, no deploy | clears the alternate bucket, fixes 2 http-indexed pages |
+| P0 HTTPS, HSTS, www | ~1 hour incl. deploy | clears the alternate bucket, fixes 2 http-indexed pages |
 | P1 hub, nav, breadcrumbs, related links | ~half day | every page gets 3+ internal links |
 | P1 content on 8 pages | 1 to 2 days of writing | removes the near-duplicate signal |
 | P2 sitemap, headers, root URL | ~1 hour | clean lastmod and asset handling |
 | P2 off-site | ongoing | crawl demand |
 
-Nothing above has been applied. The code steps touch
+Nothing above was applied when this plan was written; section 6 records what
+shipped and what is still blocked. The code steps touched
 `frontend/app/uslugi/page.tsx` (new), `frontend/app/uslugi/[slug]/page.tsx`,
 `frontend/app/components/SiteHeader.tsx`, `frontend/app/sitemap.ts` and
 `frontend/next.config.ts`, plus Sanity `service` documents.
+
+## 6. Deployment notes (what shipped, what is still open)
+
+Shipped and verified in production on 2026-10-27:
+
+- `middleware.ts` now 301s plain HTTP and `www` to `https://hydraulik-czestochowa-24.pl`
+  and stamps `Strict-Transport-Security: max-age=15552000` on page responses.
+  Verified: `curl -I http://hydraulik-czestochowa-24.pl/uslugi/naprawa-kranu`
+  returns 301 with the HTTPS location, HTTPS returns 200 plus the HSTS header.
+- `/uslugi` live, 17 service links, `ItemList` JSON-LD, canonical `/uslugi`.
+- Service pages carry breadcrumbs and four related links; all 19 sitemap URLs
+  return 200.
+- Sitemap root `lastmod` is now the home document's `_updatedAt`
+  (2026-10-13T15:26:14Z) instead of the request time; hub `lastmod` is the newest
+  service (2026-10-02T13:29:25Z).
+
+Still open, both need a Cloudflare token with more than Zone:Read (the OAuth
+token in use has Zone:Read only, so settings, DNS and ruleset endpoints answer
+`Authentication error`):
+
+1. `www.hydraulik-czestochowa-24.pl` has no DNS record. The middleware already
+   redirects `www` to the apex, but the record has to exist first. Add a proxied
+   `www` CNAME to `hydraulik-czestochowa-24.pl`.
+2. `next.config.ts` `headers()` is not applied by OpenNext for asset paths: the
+   `X-Robots-Tag: noindex` on `/favicon.ico` and `/_next/static/*` works under
+   `next start` but not on the Worker, so the rule has to live at the zone
+   (Rules > Transform Rules > Modify Response Header) or the config entry can be
+   dropped.
+
+Also: zone level "Always Use HTTPS" and HSTS are now redundant with the
+middleware. If they are switched on later, remove the middleware HSTS header or
+the response will carry it twice.
+

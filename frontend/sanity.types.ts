@@ -1114,6 +1114,17 @@ export type ServiceQueryResult = {
 } | null
 
 // Source: sanity/lib/queries.ts
+// Variable: servicesIndexQuery
+// Query: *[_type == "service" && defined(slug.current)] | order(coalesce(displayOrder, 9999) asc, name asc) {    _id,    name,    "slug": slug.current,    category,    cardDescription,  }
+export type ServicesIndexQueryResult = Array<{
+  _id: string
+  name: string
+  slug: string
+  category: 'czyszczenie' | 'montaze' | 'naprawy'
+  cardDescription: string | null
+}>
+
+// Source: sanity/lib/queries.ts
 // Variable: allPostsQuery
 // Query: *[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) {      _id,  "status": select(_originalId in path("drafts.**") => "draft", "published"),  "title": coalesce(title, "Untitled"),  "slug": slug.current,  excerpt,  coverImage,  "date": coalesce(date, _updatedAt),  "author": author->{firstName, lastName, picture},  }
 export type AllPostsQueryResult = Array<{
@@ -1266,6 +1277,7 @@ declare module '@sanity/client' {
     '\n  *[(_type == "page" || _type == "post" || _type == "service") && defined(slug.current)] | order(_type asc) {\n    "slug": slug.current,\n    _type,\n    _updatedAt,\n  }\n': SitemapDataResult
     '\n  *[_type == "service" && defined(slug.current)]\n  {"slug": slug.current}\n': ServiceSlugsResult
     '\n  *[_type == "service" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    category,\n    cardDescription,\n    heroIntro,\n    "image": image{ asset->, hotspot, crop },\n    imageAlt,\n    priceFrom,\n    body[]{\n      ...,\n      markDefs[]{\n        ...,\n        \n  _type == "link" => {\n    "page": page->slug.current,\n    "post": post->slug.current\n  }\n\n      }\n    },\n    faq[]{ _key, question, answer },\n    seoTitle,\n    seoDescription,\n  }\n': ServiceQueryResult
+    '\n  *[_type == "service" && defined(slug.current)] | order(coalesce(displayOrder, 9999) asc, name asc) {\n    _id,\n    name,\n    "slug": slug.current,\n    category,\n    cardDescription,\n  }\n': ServicesIndexQueryResult
     '\n  *[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) {\n    \n  _id,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage,\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n\n  }\n': AllPostsQueryResult
     '\n  *[_type == "post" && _id != $skip && defined(slug.current)] | order(date desc, _updatedAt desc) [0...$limit] {\n    \n  _id,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage,\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n\n  }\n': MorePostsQueryResult
     '\n  *[_type == "post" && slug.current == $slug] [0] {\n    content[]{\n    ...,\n    markDefs[]{\n      ...,\n      \n  _type == "link" => {\n    "page": page->slug.current,\n    "post": post->slug.current\n  }\n\n    }\n  },\n    \n  _id,\n  "status": select(_originalId in path("drafts.**") => "draft", "published"),\n  "title": coalesce(title, "Untitled"),\n  "slug": slug.current,\n  excerpt,\n  coverImage,\n  "date": coalesce(date, _updatedAt),\n  "author": author->{firstName, lastName, picture},\n\n  }\n': PostQueryResult
