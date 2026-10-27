@@ -1,3 +1,4 @@
+import {toJsonLd} from '@/app/lib/jsonLd'
 import {toOpeningHoursSpecification} from '@/app/lib/openingHours'
 import type {SettingsQueryResult} from '@/sanity.types'
 
@@ -31,8 +32,6 @@ export default function LocalBusinessSchema({settings}: Props) {
   }
 
   // JSON.stringify does not escape "<", so a CMS value containing "</script>" could
-  // break out of the tag. The escaped form "\u003c" parses back to "<".
-  const json = JSON.stringify(data).replace(/</g, '\\u003c')
-
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html: json}} />
+  // break out of the tag. toJsonLd emits the escaped form "\u003c" instead.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html: toJsonLd(data)}} />
 }

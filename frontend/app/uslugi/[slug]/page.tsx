@@ -2,10 +2,13 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 import {type PortableTextBlock} from 'next-sanity'
 
+import Breadcrumbs from '@/app/components/Breadcrumbs'
 import PortableText from '@/app/components/PortableText'
+import RelatedServices from '@/app/components/RelatedServices'
 import Image from '@/app/components/SanityImage'
+import type {ServiceSummary} from '@/app/lib/services'
 import {sanityFetch} from '@/sanity/lib/live'
-import {serviceQuery, serviceSlugs, settingsQuery} from '@/sanity/lib/queries'
+import {serviceQuery, serviceSlugs, servicesIndexQuery, settingsQuery} from '@/sanity/lib/queries'
 
 type Props = {
   params: Promise<{slug: string}>
@@ -49,9 +52,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ServicePage(props: Props) {
   const params = await props.params
-  const [{data: service}, {data: settings}] = await Promise.all([
+  const [{data: service}, {data: settings}, {data: allServices}] = await Promise.all([
     sanityFetch({query: serviceQuery, params}),
     sanityFetch({query: settingsQuery}),
+    sanityFetch({query: servicesIndexQuery}),
   ])
 
   if (!service?._id) {
@@ -60,10 +64,19 @@ export default async function ServicePage(props: Props) {
 
   const phone = settings?.phone
   const phoneHref = phone ? `tel:${phone.replace(/\s+/g, '')}` : undefined
+  const services = (allServices ?? []) as ServiceSummary[]
 
   return (
     <article className="container mx-auto px-4 py-12 lg:py-20">
       <div className="mx-auto max-w-3xl">
+        <Breadcrumbs
+          items={[
+            {name: 'Strona główna', href: '/'},
+            {name: 'Usługi', href: '/uslugi'},
+            {name: service.name},
+          ]}
+        />
+
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl">
           {service.name}
         </h1>
@@ -140,6 +153,8 @@ export default async function ServicePage(props: Props) {
             </a>
           </div>
         )}
+
+        <RelatedServices services={services} currentSlug={params.slug} />
       </div>
     </article>
   )

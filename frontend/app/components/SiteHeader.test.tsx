@@ -18,10 +18,10 @@ const renderHeader = (s: SettingsQueryResult = settings) => render(<SiteHeader s
 afterEach(cleanup)
 
 describe('SiteHeader navigation links', () => {
-  it('points every section link at a root-relative anchor', () => {
+  it('links Usługi to the services hub and the rest to root-relative anchors', () => {
     const {getByRole} = renderHeader()
 
-    expect(getByRole('link', {name: 'Usługi'}).getAttribute('href')).toBe('/#uslugi')
+    expect(getByRole('link', {name: 'Usługi'}).getAttribute('href')).toBe('/uslugi')
     expect(getByRole('link', {name: 'Opinie'}).getAttribute('href')).toBe('/#opinie')
     expect(getByRole('link', {name: 'O mnie'}).getAttribute('href')).toBe('/#o-mnie')
     expect(getByRole('link', {name: 'Kontakt'}).getAttribute('href')).toBe('/#kontakt')

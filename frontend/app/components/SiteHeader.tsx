@@ -7,7 +7,7 @@ type Props = {
 }
 
 const NAV_LINKS = [
-  {href: '/#uslugi', section: 'uslugi', label: 'Usługi'},
+  {href: '/uslugi', section: 'uslugi', label: 'Usługi'},
   {href: '/#opinie', section: 'opinie', label: 'Opinie'},
   {href: '/#o-mnie', section: 'o-mnie', label: 'O mnie'},
   {href: '/#kontakt', section: 'kontakt', label: 'Kontakt'},

@@ -165,6 +165,16 @@ export const serviceQuery = defineQuery(`
   }
 `)
 
+export const servicesIndexQuery = defineQuery(`
+  *[_type == "service" && defined(slug.current)] | order(coalesce(displayOrder, 9999) asc, name asc) {
+    _id,
+    name,
+    "slug": slug.current,
+    category,
+    cardDescription,
+  }
+`)
+
 export const allPostsQuery = defineQuery(`
   *[_type == "post" && defined(slug.current)] | order(date desc, _updatedAt desc) {
     ${postFields}

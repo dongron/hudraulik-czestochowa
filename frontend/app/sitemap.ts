@@ -20,6 +20,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'monthly',
   })
 
+  // The services hub is the parent of every service page, so it is the second
+  // most important URL on the site. Its lastmod follows the newest service.
+  const serviceUpdatedAt = (allPostsAndPages?.data ?? [])
+    .filter((entry) => entry._type === 'service' && entry._updatedAt)
+    .map((entry) => entry._updatedAt as string)
+    .sort()
+    .pop()
+
+  sitemap.push({
+    url: `${SITE_URL}/uslugi`,
+    ...(serviceUpdatedAt ? {lastModified: serviceUpdatedAt} : {}),
+    priority: 0.9,
+    changeFrequency: 'monthly',
+  })
+
   if (allPostsAndPages != null && allPostsAndPages.data.length != 0) {
     let priority: number
     let changeFrequency:
